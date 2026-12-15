@@ -98,7 +98,11 @@
                 datasets: [
                     { label: 'Filed', data: m.filed, borderColor: '#257de0', backgroundColor: 'rgba(37,125,224,0.08)', fill: true },
                     { label: 'Resolved', data: m.resolved, borderColor: '#f47230', backgroundColor: '#f47230', fill: false },
-                ].map((s) => Object.assign(s, { borderWidth: 2, tension: 0.3, pointRadius: 0, pointHoverRadius: 5, pointHitRadius: 12 })),
+                ].map((s) => Object.assign(s, {
+                    borderWidth: 2, tension: 0.3, pointRadius: 0, pointHoverRadius: 5, pointHitRadius: 12,
+                    // the last month is not over yet: draw its segment dashed
+                    segment: { borderDash: (ctx) => (ctx.p1DataIndex === m.labels.length - 1 ? [5, 4] : undefined) },
+                })),
             },
             options: {
                 interaction: { mode: 'index', intersect: false },

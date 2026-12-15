@@ -3,7 +3,7 @@
 .dashboard-body { background: var(--soft); }
 .dash-shell { display: flex; min-height: 100vh; }
 
-.dash-sidebar { width: 250px; flex-shrink: 0; background: var(--navy-900); color: rgba(255, 255, 255, .75); display: flex; flex-direction: column; }
+.dash-sidebar { width: 250px; flex-shrink: 0; background: var(--navy-900) !important; color: rgba(255, 255, 255, .75); display: flex; flex-direction: column; }
 @media (min-width: 992px) {
     .dash-sidebar { position: sticky; top: 0; height: 100vh; }
 }
@@ -42,6 +42,7 @@
 .report-table thead th { font-size: .78rem; text-transform: uppercase; letter-spacing: .4px; color: var(--ink-2); font-weight: 600; background: #fafbfc; border-bottom-width: 1px; white-space: nowrap; }
 .report-table td, .report-table th { padding: .7rem 1rem; }
 .report-table tbody tr:last-child td { border-bottom: 0; }
+.report-table .font-monospace { white-space: nowrap; }
 .report-description { white-space: normal; line-height: 1.6; }
 
 .empty-state { text-align: center; padding: 3rem 1rem; color: var(--ink-2); }

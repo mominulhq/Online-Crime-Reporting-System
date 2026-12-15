@@ -91,7 +91,8 @@ function stats_monthly(int $months = 12, ?string $division = null): array
     }
 
     return [
-        'labels'      => array_map(static fn($ym) => date('M Y', strtotime($ym . '-01')), $labels),
+        // The current month is still running; its label says so, and the charts draw it dashed.
+        'labels'      => array_map(static fn($ym) => date('M Y', strtotime($ym . '-01')) . ($ym === date('Y-m') ? ' (so far)' : ''), $labels),
         'filed'       => array_values($total),
         'resolved'    => array_values($res),
         'by_category' => array_map(static fn($c, $series) => [

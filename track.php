@@ -22,7 +22,7 @@ if ($code !== '') {
 }
 
 $steps = ['pending' => 'Received', 'in_progress' => 'Under investigation', 'resolved' => 'Closed'];
-$stepIndex = $report ? ['pending' => 0, 'in_progress' => 1, 'resolved' => 2, 'rejected' => 2][$report['status']] ?? 0 : 0;
+$stepIndex = $report ? ['pending' => 0, 'in_progress' => 1, 'resolved' => 3, 'rejected' => 3][$report['status']] ?? 0 : 0;
 
 $pageTitle = 'Track a Report';
 $activeNav = 'track';

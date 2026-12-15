@@ -114,16 +114,24 @@ $templates = [
 $notes = [
     'in_progress' => ['Case taken up. Statement of the complainant recorded.', 'Officer visited the location and collected information from witnesses.',
         'CCTV footage from nearby shops has been requested.', 'Contacted the complainant for more details.', 'Forwarded to the cyber crime unit for technical analysis.'],
-    'resolved'    => ['Suspect identified and arrested. Recovered items handed back to the owner.', 'The item was found and returned to the complainant.',
-        'Person found safe and reunited with the family.', 'Issue resolved after mediation; both parties signed an agreement.',
-        'Vehicle recovered and returned after verification of papers.', 'Account recovered with the help of the platform; complainant advised on security.'],
+    'resolved'    => [
+        'general_crime'   => ['Suspect identified and arrested. Recovered items handed back to the owner.', 'Accused arrested and a case filed under the Penal Code.',
+                              'Issue resolved after mediation; both parties signed an agreement.'],
+        'lost_item'       => ['The item was found and returned to the complainant.', 'Item handed in at the station and collected by the owner.'],
+        'cyber_crime'     => ['Account recovered with the help of the platform; complainant advised on security.', 'Fraudulent number traced and the amount partly recovered.',
+                              'Fake profile removed after a request to the platform.'],
+        'missing_vehicle' => ['Vehicle recovered and returned after verification of papers.', 'Owner traced and the vehicle handed over.'],
+        'missing_person'  => ['Person found safe and reunited with the family.', 'Child handed over to the parents after verification.'],
+        'other'           => ['Issue resolved after mediation; both parties signed an agreement.', 'Matter referred to the city corporation and resolved.',
+                              'Patrol increased in the area; no further complaints received.'],
+    ],
     'rejected'    => ['Duplicate of an earlier report. Merged with the original case.', 'Not enough information to proceed and the complainant could not be reached.',
         'Matter is civil in nature. Complainant advised to approach the court.'],
 ];
 
 // ---- Officers --------------------------------------------------------------------------
 $officers = [];
-$officers[] = ['System', 'Administrator', 'admin@ocrs.test', '01700000001', 'ADM-0001', 'Police Headquarters', 'Dhaka', 'male', 'AB+', 'admin', 1, DEMO_ADMIN_PASSWORD];
+$officers[] = ['Admin', 'User', 'admin@ocrs.test', '01700000001', 'ADM-0001', 'Police Headquarters', 'Dhaka', 'male', 'AB+', 'admin', 1, DEMO_ADMIN_PASSWORD];
 $officerByDivision = [];
 $badge = 1001;
 foreach (DIVISIONS as $div) {
@@ -209,7 +217,7 @@ for ($w = WEEKS - 1; $w >= 0; $w--) {
         $reports[] = [
             'id' => $id, 'ref' => $ref, 'category' => $category, 'title' => $title, 'description' => $desc,
             'incident_lag' => $category === 'missing_person' ? 0 : weighted([0 => 6, 1 => 3, 2 => 1, 4 => 1]),
-            'division' => $division, 'location' => $place . ', ' . $division, 'anon' => $anon ? 1 : 0,
+            'division' => $division, 'location' => $place, 'anon' => $anon ? 1 : 0,
             'name' => $anon ? null : "$fn $ln", 'gender' => $anon ? null : ($female ? 'female' : 'male'),
             'phone' => $anon ? null : '01' . mt_rand(3, 9) . str_pad((string) mt_rand(0, 99999999), 8, '0', STR_PAD_LEFT),
             'email' => (!$anon && chance(0.5)) ? strtolower($fn . '.' . $ln . mt_rand(1, 99)) . '@example.com' : null,
@@ -227,7 +235,7 @@ for ($w = WEEKS - 1; $w >= 0; $w--) {
                 $updates[] = [$id, $officerId, 'in_progress', pick($notes['in_progress']), chance(0.5) ? 1 : 0, $mid];
             }
             if ($durMin !== null) {
-                $note = $status === 'resolved' ? pick($notes['resolved']) : pick($notes['rejected']);
+                $note = $status === 'resolved' ? pick($notes['resolved'][$category]) : pick($notes['rejected']);
                 $updates[] = [$id, $officerId, $status, $note, 1, $durMin];
             }
         }

@@ -1,0 +1,8 @@
+# Local environment and editor files
+.env
+*.log
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+node_modules/

@@ -1,0 +1,69 @@
+name: Update screenshots
+
+# Run manually from the Actions tab. Starts the app with the demo data,
+# captures the README screenshots and commits them to docs/screenshots.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: ocrs
+          MARIADB_USER: ocrs
+          MARIADB_PASSWORD: ocrs_password
+          MARIADB_ROOT_PASSWORD: root_password
+          TZ: Asia/Dhaka
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      TZ: Asia/Dhaka
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring
+
+      - name: Import schema and demo data
+        run: |
+          mysql -h 127.0.0.1 -u root -proot_password < database/schema.sql
+          mysql -h 127.0.0.1 -u root -proot_password < database/seed.sql
+          mysql -h 127.0.0.1 -u root -proot_password -e "GRANT ALL ON ocrs.* TO 'ocrs'@'%';"
+
+      - name: Start PHP server
+        env:
+          DB_HOST: 127.0.0.1
+          DB_USER: ocrs
+          DB_PASSWORD: ocrs_password
+        run: |
+          php -S 127.0.0.1:8080 tests/router.php > /tmp/php-server.log 2>&1 &
+          sleep 2
+
+      - name: Capture
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+          BASE_URL=http://127.0.0.1:8080 node tests/screenshots.mjs
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots/*.png
+          git diff --cached --quiet || git commit -m "Update screenshots"
+          git push
+
+      - name: Server log
+        if: always()
+        run: cat /tmp/php-server.log

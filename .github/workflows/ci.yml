@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main, v2-modernization]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: ocrs
+          MARIADB_USER: ocrs
+          MARIADB_PASSWORD: ocrs_password
+          MARIADB_ROOT_PASSWORD: root_password
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring
+
+      - name: Lint PHP
+        run: find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+
+      - name: Import schema and demo data
+        run: |
+          mysql -h 127.0.0.1 -u root -proot_password < database/schema.sql
+          mysql -h 127.0.0.1 -u root -proot_password < database/seed.sql
+          mysql -h 127.0.0.1 -u root -proot_password -e "GRANT ALL ON ocrs.* TO 'ocrs'@'%';"
+          mysql -h 127.0.0.1 -u root -proot_password ocrs -e "SELECT status, COUNT(*) FROM reports GROUP BY status; SELECT COUNT(*) AS future_rows FROM reports WHERE created_at > NOW() OR closed_at > NOW();"
+
+      - name: Start PHP server
+        env:
+          DB_HOST: 127.0.0.1
+          DB_USER: ocrs
+          DB_PASSWORD: ocrs_password
+          APP_DEBUG: "true"
+        run: |
+          php -S 127.0.0.1:8080 tests/router.php > /tmp/php-server.log 2>&1 &
+          sleep 2
+
+      - name: Smoke tests
+        env:
+          BASE_URL: http://127.0.0.1:8080
+        run: bash tests/smoke.sh
+
+      - name: Server log
+        if: always()
+        run: cat /tmp/php-server.log

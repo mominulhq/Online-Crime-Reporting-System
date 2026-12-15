@@ -1,0 +1,50 @@
+# One-command local environment:  docker compose up -d
+#   App:        http://localhost:8080
+#   phpMyAdmin: http://localhost:8081   (start with: docker compose --profile tools up -d)
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_NAME: ocrs
+      DB_USER: ocrs
+      DB_PASSWORD: ocrs_password
+      APP_DEBUG: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: ocrs
+      MARIADB_USER: ocrs
+      MARIADB_PASSWORD: ocrs_password
+      MARIADB_ROOT_PASSWORD: root_password
+      TZ: Asia/Dhaka
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    profiles: ["tools"]
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+    depends_on:
+      - db
+
+volumes:
+  db_data:

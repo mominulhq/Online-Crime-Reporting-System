@@ -1,126 +1,64 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Online Crime Reporting</title>
-    <!-- fontawsome-->
-    <link rel="stylesheet" href="css/all.min.css">
+<?php
+require __DIR__ . '/includes/bootstrap.php';
 
-<!--animate-->
-    <link href="css/animate.css" rel="stylesheet" type="text/css" >
-     <!--canvas-->
-     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js"></script>
+if (current_officer()) {
+    redirect('dashboard/index.php');
+}
 
+$error = null;
+$next = query_param('next');
+// Only allow returning to a page of this application.
+$safeNext = (strpos($next, base_path() . '/dashboard/') === 0) ? $next : null;
 
+if (is_post()) {
+    csrf_verify();
+    $error = attempt_login(input('email'), (string) ($_POST['password'] ?? ''));
+    if ($error === null) {
+        if ($safeNext) {
+            header('Location: ' . $safeNext);
+            exit;
+        }
+        redirect('dashboard/index.php');
+    }
+}
 
-<!--Bootstrap-->
-<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
-<!--css-->
-<link rel="stylesheet" href="CSS/login.css">
-<body>
-  <!--header-->
-  <header class="header">
-  <!-- Navbar-->
+$pageTitle = 'Officer Login';
+require APP_ROOT . '/includes/partials/header.php';
+?>
 
-  <div class="container-max-fluid">
-    <nav class="navbar  navbar-expand-md">
-      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavDropdown"
-        aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
-        <span> <i class="fas fa-bars navbar-icon"></i> </span>
-      </button>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5">
+            <div class="auth-card">
+                <div class="text-center mb-4">
+                    <img src="<?= asset('img/logo.svg') ?>" alt="" width="56" height="56">
+                    <h1 class="h3 mt-3 mb-1">Officer login</h1>
+                    <p class="text-secondary mb-0">Sign in to review and manage reports.</p>
+                </div>
 
-      <a href="#" class="navbar-brand text-uppercase font-weight-bold">Online <span>Crime
-        </span><span>reporting</span></a>
+                <?php if ($error): ?>
+                    <div class="alert alert-danger py-2"><i class="bi bi-exclamation-circle"></i> <?= e($error) ?></div>
+                <?php endif; ?>
 
+                <form method="post" action="<?= url('login.php', ['next' => $safeNext]) ?>" novalidate>
+                    <?= csrf_field() ?>
+                    <div class="mb-3">
+                        <label class="form-label" for="email">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" autocomplete="username" required autofocus value="<?= old('email') ?>">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="password">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required>
+                    </div>
+                    <div class="d-grid">
+                        <button class="btn btn-primary btn-lg" type="submit"><i class="bi bi-box-arrow-in-right"></i> Sign in</button>
+                    </div>
+                </form>
 
-        <div class="collapse navbar-collapse" >
-        <ul class="navbar-nav ml-auto">
-          <li class="nav-item ">
-          <a class="nav-link text-center text-md-left" href="homepage.php">Home</a>
-            
-          </li>
-          <li class="nav-item">
-            <a class="nav-link text-center text-md-left" href="crimerate.php">Crime Rate</a>
-          </li>
-          
-          <li class="nav-item">
-            <a class="nav-link text-center text-md-left" href="complain.php">Complaint Box</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link text-center text-md-left" href="register.php">Register</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link text-center text-md-left" href="login.php">Login</a>
-          </li>
-        </ul>
-      
-      </div>
-    </nav>
-
-  </div>
-
-
-  
-  
-       
-               
-            
-        
-
-</header>
-<!--header end-->
-<main>
-<div class="wrapper">
-    <div class="title" align="center" width="400" border="0">
-      Login
+                <p class="text-center small mt-4 mb-0">New officer? <a href="<?= url('register.php') ?>">Request an account</a></p>
+            </div>
+        </div>
     </div>
-    <!--form start-->
-    <form name="form" method="POST" action="l.php" OnSubmit="return fncValidate();" autocomplete="off" >
-      <table align="center" width="400" border="0">
-          
-            <td> Email</td>
-            <td><div  class="input-group"><input type="text" name="email"></div>
-            </td>
-          </tr>
-         <tr>
-            <td> Password</td>
-            <td><div  class="input-group"><input type="password" name="Password"></div>
-            </td>
-          </tr>
-         
-          
-    <tr><td></td><td><input type="submit" name="Submit" value="Submit" class="btn">
-    <input type="reset" name="reset" value="Reset" class="btn"></td></tr>
-      </table>
-      <br>
-      <div class="text-center mb-5 text-dark"> Don't have an account? 
-        <a class="login-link" href="register.php">Registration</a>
-       </div>
-      </br>
-    </form>
-<!--form end-->
-</main>
-<!--main end-->
+</div>
 
-
-
- 
-      
-   
-   
-
-
-
-
-
-
-
-<!--jquery,popper,javascript-->
-<script src="js/login.js"></script>
-    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
-<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js" integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous"></script>
-</body>
-</html>
+<?php require APP_ROOT . '/includes/partials/footer.php'; ?>

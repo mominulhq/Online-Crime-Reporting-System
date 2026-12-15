@@ -1,9 +1,17 @@
 name: Update screenshots
 
-# Run manually from the Actions tab. Starts the app with the demo data,
-# captures the README screenshots and commits them to docs/screenshots.
+# Starts the app with the demo data, captures the README screenshots and
+# commits them to docs/screenshots. Runs on every push (the screenshot commit
+# itself is marked [skip ci]) and can also be started from the Actions tab.
 on:
+  push:
+    branches: [main, v2-modernization]
+    paths-ignore: ['docs/screenshots/**']
   workflow_dispatch:
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -61,8 +69,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/screenshots/*.png
-          git diff --cached --quiet || git commit -m "Update screenshots"
-          git push
+          git diff --cached --quiet || git commit -m "Update screenshots [skip ci]"
+          git pull --rebase origin "${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"
 
       - name: Server log
         if: always()
